@@ -42,7 +42,7 @@ Self-hosted S3-compatible object storage that keeps its data in Google Drive. Co
 ### Self-hosting
 - **One binary** serving the S3 API and the console, with SQLite as the only database.
 - **Local test accounts** to try everything without Google.
-- **Linux x86-64 releases** for a VPS or home server.
+- **Linux x86-64 and ARM64 releases** for a VPS or home server.
 
 ## Quick start
 

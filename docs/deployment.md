@@ -1,24 +1,31 @@
 # Deployment
 
-The gdrive-s3 binary includes the web console. The release binary runs on x86-64 Linux with glibc 2.35 or newer. You do not need Node.js, Rust, or a frontend folder on the server.
+The gdrive-s3 binary includes the web console. You do not need Node.js, Rust, or a frontend folder on the server.
 
 ## Install a release
 
-1. Download `gdrive-s3-linux-amd64` and `gdrive-s3-linux-amd64.sha256` from the same GitHub Release.
-2. From the download directory, compare the binary with its SHA-256 checksum:
+1. Run `uname -m` on the server to find its architecture.
+2. Download the matching binary and its `.sha256` file from the same GitHub Release.
+
+   | `uname -m` | Binary | Compatibility |
+   |---|---|---|
+   | `aarch64` | `gdrive-s3-linux-arm64` | ARM64 Linux, including Oracle Cloud Ampere. Does not require glibc. |
+   | `x86_64` | `gdrive-s3-linux-amd64` | x86-64 Linux with glibc 2.35 or newer. |
+
+3. From the download directory, compare the binary with its SHA-256 checksum. This example uses the ARM64 binary:
 
    ```sh
-   sha256sum -c gdrive-s3-linux-amd64.sha256
+   sha256sum -c gdrive-s3-linux-arm64.sha256
    ```
 
-3. If the checksum matches, install the binary:
+4. If the checksum matches, install the binary:
 
    ```sh
-   install -m 755 gdrive-s3-linux-amd64 gdrive-s3
+   install -m 755 gdrive-s3-linux-arm64 gdrive-s3
    ```
 
-4. Set `ADMIN_PASSWORD` and `APP_SECRET` in the environment or in a `.env` file in the working directory. See [Getting started](./getting-started.md).
-5. Run `./gdrive-s3` from that directory.
+5. Set `ADMIN_PASSWORD` and `APP_SECRET` in the environment or in a `.env` file in the working directory. See [Getting started](./getting-started.md).
+6. Run `./gdrive-s3` from that directory.
 
 ## Build from source
 
@@ -40,7 +47,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-GitHub Actions builds and tests the binary before it publishes the release. It does not deploy the binary to your server.
+GitHub Actions builds and tests both binaries before it publishes the release. It does not deploy the binaries to your server.
 
 ## Production configuration
 
