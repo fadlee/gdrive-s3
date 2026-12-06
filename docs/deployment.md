@@ -40,10 +40,16 @@ Download the image from GitHub Container Registry (GHCR). Docker selects the AMD
      --env-file .env \
      -p 127.0.0.1:9000:9000 -p 127.0.0.1:9001:9001 \
      -v gdrive-s3-data:/home/nonroot \
-     ghcr.io/fadlee/gdrive-s3:v0.1.0
+     ghcr.io/fadlee/gdrive-s3:v0.1.1
    ```
 
 4. Open the console at `http://localhost:9001` on the Docker host.
+
+To open a shell in the container, run:
+
+```sh
+docker exec -it gdrive-s3 /bin/sh
+```
 
 When you replace the container, reuse the `gdrive-s3-data` volume and the same `.env` file.
 
