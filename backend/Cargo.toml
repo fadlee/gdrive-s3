@@ -18,9 +18,11 @@ futures = "0.3.34"
 hex = "0.4.3"
 hmac = "0.13.0"
 md-5 = "0.11.0"
+mime_guess = "2.0.5"
 percent-encoding = "2.3.2"
 quick-xml = { version = "0.42.0", features = ["serialize"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "stream", "rustls", "http2", "form", "query"] }
+rust-embed = { version = "8", features = ["debug-embed"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.11.2"
@@ -28,7 +30,7 @@ sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["full"] }
 tokio-util = { version = "0.7.20", features = ["io"] }
-tower-http = { version = "0.7.1", features = ["fs", "cors", "trace", "set-header"] }
+tower-http = { version = "0.7.1", features = ["cors", "trace", "set-header"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 urlencoding = "2.1.3"

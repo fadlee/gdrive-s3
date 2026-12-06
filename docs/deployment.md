@@ -1,15 +1,50 @@
 # Deployment
 
-gdrive-s3 is a single Rust binary plus a static console. Any Linux server with a reverse proxy in front of it will do.
+The gdrive-s3 binary includes the web console. The release binary runs on x86-64 Linux with glibc 2.35 or newer. You do not need Node.js, Rust, or a frontend folder on the server.
 
-## Build
+## Install a release
+
+1. Download `gdrive-s3-linux-amd64` and `gdrive-s3-linux-amd64.sha256` from the same GitHub Release.
+2. From the download directory, compare the binary with its SHA-256 checksum:
+
+   ```sh
+   sha256sum -c gdrive-s3-linux-amd64.sha256
+   ```
+
+3. If the checksum matches, install the binary:
+
+   ```sh
+   install -m 755 gdrive-s3-linux-amd64 gdrive-s3
+   ```
+
+4. Set `ADMIN_PASSWORD` and `APP_SECRET` in the environment or in a `.env` file in the working directory. See [Getting started](./getting-started.md).
+5. Run `./gdrive-s3` from that directory.
+
+## Build from source
+
+Build the console before you compile the binary:
 
 ```sh
-cd frontend && pnpm install && pnpm build && cd ..
-cd backend && cargo build --release
+(cd frontend && pnpm install --frozen-lockfile && pnpm build)
+(cd backend && cargo build --release --locked)
 ```
 
-The server needs `backend/target/release/gdrive-s3`, the `frontend/build` folder, and a `backend/.env` (see [getting started](./getting-started.md)). In production, bind both listeners to loopback and put a reverse proxy in front:
+The binary is at `backend/target/release/gdrive-s3`.
+
+## Publish a release
+
+Push a version tag on the commit you want to release. For example:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+GitHub Actions builds and tests the binary before it publishes the release. It does not deploy the binary to your server.
+
+## Production configuration
+
+Set both listeners to loopback addresses before you put a reverse proxy in front of them:
 
 ```sh
 S3_LISTEN=127.0.0.1:9000
@@ -20,7 +55,7 @@ S3_PUBLIC_URL=https://s3.example.com
 
 ## Running as a service
 
-Run the binary from the `backend/` folder so the relative paths in `.env` resolve. A systemd unit, for example:
+Use a fixed working directory for `.env` and the database. This example uses a systemd service:
 
 ```ini
 [Unit]
@@ -28,8 +63,8 @@ Description=gdrive-s3
 After=network-online.target
 
 [Service]
-WorkingDirectory=/opt/gdrive-s3/backend
-ExecStart=/opt/gdrive-s3/backend/target/release/gdrive-s3
+WorkingDirectory=/opt/gdrive-s3
+ExecStart=/opt/gdrive-s3/gdrive-s3
 Restart=always
 User=gdrive-s3
 
@@ -37,7 +72,7 @@ User=gdrive-s3
 WantedBy=multi-user.target
 ```
 
-pm2, Docker, or any other supervisor works the same way.
+Before you upgrade, stop the service and back up the database. Replace the binary, keep the working directory and `.env`, then start the service.
 
 ## Reverse proxy
 
@@ -68,4 +103,10 @@ Keep the `Host` header intact on the S3 hostname: SigV4 signs it. Sign-in attemp
 
 ## Backups
 
-The SQLite database (`backend/data/gdrive-s3.db`) is the only index of which Drive file holds which part of which object. Back it up regularly, for example with `sqlite3 gdrive-s3.db ".backup backup.db"`. Without it the Drive files are anonymous blobs; their names include `bucket/key` to help manual recovery.
+The SQLite database is the only index that maps objects to Drive files. From the working directory, back it up regularly:
+
+```sh
+sqlite3 data/gdrive-s3.db ".backup backup.db"
+```
+
+Without the index, only the Drive file names include `bucket/key` to help you recover the data.

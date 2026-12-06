@@ -2,18 +2,15 @@
 
 How to run gdrive-s3 on your own machine.
 
-## Requirements
+For a prebuilt Linux binary, see [Deployment](./deployment.md#install-a-release). To build from source, install stable Rust and Node.js 24 with pnpm 11.
 
-- Rust (stable, edition 2024)
-- Node.js 22.17+ and pnpm
-
-## Setup
+## Build and run from source
 
 ```sh
 cp .env.example backend/.env
 
-cd frontend && pnpm install && pnpm build && cd ..
-cd backend && cargo run --release
+(cd frontend && pnpm install --frozen-lockfile && pnpm build)
+(cd backend && cargo run --release --locked)
 ```
 
 Set at least `ADMIN_PASSWORD` and `APP_SECRET` in `backend/.env`. A good secret is the output of `openssl rand -hex 32`. Keep `APP_SECRET` stable: it signs console sessions and OAuth state.
@@ -33,7 +30,6 @@ The S3 API listens on `S3_LISTEN` (default `0.0.0.0:9000`) and the console on `A
 | `S3_REGION` | `us-east-1` | Region clients must sign with |
 | `S3_DOMAIN` | unset | Enables virtual-host style (`bucket.s3.example.com`) |
 | `DATABASE_URL` | `sqlite://data/gdrive-s3.db` | SQLite database |
-| `FRONTEND_DIR` | `../frontend/build` | Built console served by the backend |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | unset | OAuth client; can also be set in the console |
 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | unset | Root access key, created or updated on startup |
 | `ALLOW_REGISTRATION` | `true` | Set to `false` to stop new sign-ups on the console |
@@ -52,8 +48,8 @@ The privacy page (`/privacy`, useful for Google's consent screen) shows a contac
 ## Tests
 
 ```sh
-cd backend && cargo test
-cd frontend && pnpm check
+(cd frontend && pnpm check && pnpm build)
+(cd backend && cargo test --locked)
 ```
 
 The backend tests include the SigV4 vectors from the AWS documentation and the `aws-chunked` decoder.

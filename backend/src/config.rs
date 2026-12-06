@@ -11,7 +11,6 @@ pub struct Config {
     pub public_url: String,
     pub region: String,
     pub s3_domain: Option<String>,
-    pub frontend_dir: PathBuf,
     pub google_client_id: Option<String>,
     pub google_client_secret: Option<String>,
     pub local_store_dir: Option<PathBuf>,
@@ -60,9 +59,6 @@ impl Config {
             app_secret,
             region: var("S3_REGION").unwrap_or_else(|| "us-east-1".into()),
             s3_domain: var("S3_DOMAIN"),
-            frontend_dir: var("FRONTEND_DIR")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from("../frontend/build")),
             google_client_id: var("GOOGLE_CLIENT_ID"),
             google_client_secret: var("GOOGLE_CLIENT_SECRET"),
             local_store_dir: var("LOCAL_STORE_DIR").map(PathBuf::from),

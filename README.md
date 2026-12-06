@@ -42,17 +42,19 @@ Self-hosted S3-compatible object storage that keeps its data in Google Drive. Co
 ### Self-hosting
 - **One binary** serving the S3 API and the console, with SQLite as the only database.
 - **Local test accounts** to try everything without Google.
-- **Runs anywhere** a Rust binary does: a small VPS, a home server, or behind any reverse proxy.
+- **Linux x86-64 releases** for a VPS or home server.
 
 ## Quick start
 
-Requirements: Rust (stable), Node 22.17+ with pnpm.
+For a prebuilt Linux binary, see [Deployment](./docs/deployment.md#install-a-release).
+
+To build from source, install stable Rust and Node.js 24 with pnpm 11:
 
 ```sh
 cp .env.example backend/.env   # set ADMIN_PASSWORD and APP_SECRET
 
-cd frontend && pnpm install && pnpm build && cd ..
-cd backend && cargo run --release
+(cd frontend && pnpm install --frozen-lockfile && pnpm build)
+(cd backend && cargo run --release --locked)
 ```
 
 Open the console at http://localhost:9001, create an access key, then:

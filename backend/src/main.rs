@@ -1,6 +1,7 @@
 mod admin;
 mod body;
 mod config;
+mod console;
 mod drive;
 mod error;
 mod limit;
@@ -16,11 +17,11 @@ use axum::{
     Router,
     extract::DefaultBodyLimit,
     http::{HeaderValue, header},
+    routing::get,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 use tower_http::{
     cors::{Any, CorsLayer},
-    services::{ServeDir, ServeFile},
     set_header::SetResponseHeaderLayer,
     trace::TraceLayer,
 };
@@ -140,10 +141,9 @@ async fn main() -> anyhow::Result<()> {
         .layer(TraceLayer::new_for_http())
         .with_state(state.clone());
 
-    let index = cfg.frontend_dir.join("index.html");
     let admin_app = Router::new()
         .nest("/api", admin::router(state.clone()))
-        .fallback_service(ServeDir::new(&cfg.frontend_dir).fallback(ServeFile::new(index)))
+        .fallback_service(get(console::serve))
         .layer(DefaultBodyLimit::disable())
         .layer(SetResponseHeaderLayer::if_not_present(
             header::X_CONTENT_TYPE_OPTIONS,

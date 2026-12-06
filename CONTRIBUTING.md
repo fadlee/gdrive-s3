@@ -10,8 +10,8 @@ Thanks for your interest in gdrive-s3!
 4. Make sure every check passes before opening a pull request:
 
    ```sh
-   cd backend && cargo test
-   cd frontend && pnpm check && pnpm build
+   (cd frontend && pnpm check && pnpm build)
+   (cd backend && cargo test --locked)
    ```
 
 5. Schema changes go in a new file under `backend/migrations/`. Never edit a migration that has already been released.
