@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { mode, toggleMode } from 'mode-watcher';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import SunIcon from '@lucide/svelte/icons/sun';
@@ -31,7 +32,7 @@
 	<main class="mx-auto max-w-2xl space-y-6">
 		<div class="flex items-center justify-between gap-4">
 			<a
-				href="/login"
+				href={resolve('/login')}
 				class="focus-visible:ring-ring inline-flex items-center gap-2 rounded-md font-mono text-sm font-medium tracking-tight focus-visible:ring-2 focus-visible:outline-none"
 			>
 				<span class="inline-flex items-center gap-0.5" aria-hidden="true">
@@ -41,7 +42,7 @@
 				</span>
 				<span>gdrive-s3</span>
 			</a>
-			<Button href="/login" variant="outline" size="sm">Back to Sign in</Button>
+			<Button href={resolve('/login')} variant="outline" size="sm">Back to Sign in</Button>
 		</div>
 
 		<article class="bg-card space-y-5 rounded-lg border p-6 text-sm leading-relaxed sm:p-7">

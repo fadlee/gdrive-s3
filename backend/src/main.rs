@@ -15,11 +15,13 @@ use std::{net::SocketAddr, str::FromStr, sync::Arc, time::Duration};
 
 use axum::{
     Router,
-    extract::DefaultBodyLimit,
+    extract::{DefaultBodyLimit, Request, State},
     http::{HeaderValue, header},
+    response::Response,
     routing::get,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
+use tower::ServiceExt;
 use tower_http::{
     cors::{Any, CorsLayer},
     set_header::SetResponseHeaderLayer,
@@ -141,8 +143,11 @@ async fn main() -> anyhow::Result<()> {
         .layer(TraceLayer::new_for_http())
         .with_state(state.clone());
 
-    let admin_app = Router::new()
-        .nest("/api", admin::router(state.clone()))
+    let console_app = Router::new()
+        .nest(
+            &format!("{}/api", console::PREFIX),
+            admin::router(state.clone()),
+        )
         .fallback_service(get(console::serve))
         .layer(DefaultBodyLimit::disable())
         .layer(SetResponseHeaderLayer::if_not_present(
@@ -158,23 +163,44 @@ async fn main() -> anyhow::Result<()> {
             HeaderValue::from_static("same-origin"),
         ))
         .layer(TraceLayer::new_for_http())
-        .with_state(state);
+        .with_state(state.clone());
 
-    let s3_listener = tokio::net::TcpListener::bind(&cfg.s3_listen).await?;
-    let admin_listener = tokio::net::TcpListener::bind(&cfg.admin_listen).await?;
-    tracing::info!("S3 API listening on {}", cfg.s3_listen);
-    tracing::info!(
-        "console listening on {} ({})",
-        cfg.admin_listen,
-        cfg.public_url
-    );
+    let app = Router::new()
+        .fallback(dispatch)
+        .with_state(Apps {
+            state,
+            s3: s3_app,
+            console: console_app,
+        });
 
-    tokio::try_join!(async { axum::serve(s3_listener, s3_app).await }, async {
-        axum::serve(
-            admin_listener,
-            admin_app.into_make_service_with_connect_info::<SocketAddr>(),
-        )
-        .await
-    },)?;
+    let listener = tokio::net::TcpListener::bind(&cfg.listen).await?;
+    tracing::info!("listening on {}", cfg.listen);
+    tracing::info!("console at {}", cfg.console_url());
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await?;
     Ok(())
+}
+
+#[derive(Clone)]
+struct Apps {
+    state: AppState,
+    s3: Router,
+    console: Router,
+}
+
+/// Sends console paths (`/_` and below) to the console and everything else to the S3 API.
+/// Virtual-hosted-style requests always go to S3, since their path is an object key that may
+/// itself start with `/_`.
+async fn dispatch(State(apps): State<Apps>, req: Request) -> Response {
+    let path = req.uri().path();
+    let is_console = (path == console::PREFIX
+        || path
+            .strip_prefix(console::PREFIX)
+            .is_some_and(|rest| rest.starts_with('/')))
+        && s3::vhost_bucket(&apps.state, req.headers()).is_none();
+    let app = if is_console { apps.console } else { apps.s3 };
+    app.oneshot(req).await.unwrap_or_else(|never| match never {})
 }

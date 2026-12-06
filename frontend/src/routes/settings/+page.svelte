@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { api, type Settings } from '#lib/api.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import CopyButton from '#lib/components/app/copy-button.svelte';
@@ -208,7 +209,7 @@
 					</div>
 				</dl>
 				<div class="mt-5 flex flex-wrap gap-2.5">
-					<Button href="/accounts" variant="brand" size="sm">Connect Drive accounts</Button>
+					<Button href={resolve('/accounts')} variant="brand" size="sm">Connect Drive accounts</Button>
 					<Button variant="outline" size="sm" onclick={() => (replacing = true)}>Replace client</Button>
 				</div>
 			{:else}

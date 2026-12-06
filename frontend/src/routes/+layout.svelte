@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
@@ -29,35 +30,35 @@
 		{ href: '/accounts', label: 'Drive accounts', shortLabel: 'Accounts', icon: HardDriveIcon },
 		{ href: '/keys', label: 'Access keys', shortLabel: 'Keys', icon: KeyRoundIcon },
 		{ href: '/settings', label: 'Settings', shortLabel: 'Settings', icon: SlidersHorizontalIcon }
-	];
+	] as const;
 
 	const nav = $derived(
 		auth.user?.role === 'admin'
-			? [...baseNav, { href: '/admin', label: 'Admin', shortLabel: 'Admin', icon: ShieldIcon }]
+			? [...baseNav, { href: '/admin', label: 'Admin', shortLabel: 'Admin', icon: ShieldIcon } as const]
 			: baseNav
 	);
 
-	const isPublic = $derived(page.url.pathname === '/login' || page.url.pathname === '/privacy');
+	const isPublic = $derived(page.route.id === '/login' || page.route.id === '/privacy');
 	const authed = $derived(isPublic || !!getToken());
 
 	$effect(() => {
 		if (!isPublic && !getToken()) {
-			goto('/login');
+			goto(resolve('/login'));
 		} else if (!isPublic && getToken() && !auth.user && !auth.loading) {
 			auth.ensureLoaded().then((u) => {
-				if (!u && !isPublic) goto('/login');
+				if (!u && !isPublic) goto(resolve('/login'));
 			});
 		}
 	});
 
 	function active(href: string) {
-		const p = page.url.pathname;
+		const p = page.route.id ?? '';
 		return href === '/' ? p === '/' : p === href || p.startsWith(href + '/');
 	}
 
 	function signOut() {
 		auth.clear();
-		goto('/login');
+		goto(resolve('/login'));
 	}
 </script>
 
@@ -83,7 +84,7 @@
 		<header class="bg-card/95 sticky top-0 z-30 border-b backdrop-blur-xs">
 			<div class="mx-auto flex h-13 max-w-6xl items-center gap-3 px-4 sm:px-6 md:h-14 lg:gap-4">
 				<a
-					href="/"
+					href={resolve('/')}
 					class="focus-visible:ring-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md font-mono text-sm font-medium tracking-tight whitespace-nowrap focus-visible:ring-2 focus-visible:outline-none md:min-h-8"
 				>
 					<span class="inline-flex items-center gap-0.5" aria-hidden="true">
@@ -98,7 +99,7 @@
 					{#each nav as item (item.href)}
 						{@const isCurrent = active(item.href)}
 						<a
-							href={item.href}
+							href={resolve(item.href)}
 							aria-current={isCurrent ? 'page' : undefined}
 							class={cn(
 								'focus-visible:ring-ring relative inline-flex h-full shrink-0 items-center px-2.5 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset lg:px-3',
@@ -170,7 +171,7 @@
 					{@const isCurrent = active(item.href)}
 					{@const Icon = item.icon}
 					<a
-						href={item.href}
+						href={resolve(item.href)}
 						aria-current={isCurrent ? 'page' : undefined}
 						class={cn(
 							'focus-visible:ring-ring relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',

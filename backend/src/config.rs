@@ -2,8 +2,7 @@ use std::{env, path::PathBuf};
 
 #[derive(Clone, Debug)]
 pub struct Config {
-    pub s3_listen: String,
-    pub admin_listen: String,
+    pub listen: String,
     pub database_url: String,
     pub admin_email: String,
     pub admin_password: String,
@@ -36,19 +35,18 @@ impl Config {
                 uuid::Uuid::new_v4().simple()
             )
         });
-        let admin_listen = var("ADMIN_LISTEN").unwrap_or_else(|| "0.0.0.0:9001".into());
-        let port = admin_listen
-            .rsplit(':')
-            .next()
-            .unwrap_or("9001")
+        let listen = var("LISTEN").unwrap_or_else(|| "0.0.0.0:9000".into());
+        let port = listen.rsplit(':').next().unwrap_or("9000").to_string();
+        let public_url = var("PUBLIC_URL")
+            .unwrap_or_else(|| format!("http://localhost:{port}"))
+            .trim_end_matches('/')
             .to_string();
         Ok(Self {
-            s3_listen: var("S3_LISTEN").unwrap_or_else(|| "0.0.0.0:9000".into()),
-            public_url: var("PUBLIC_URL")
-                .unwrap_or_else(|| format!("http://localhost:{port}"))
-                .trim_end_matches('/')
-                .to_string(),
-            admin_listen,
+            s3_public_url: var("S3_PUBLIC_URL")
+                .map(|v| v.trim_end_matches('/').to_string())
+                .unwrap_or_else(|| public_url.clone()),
+            public_url,
+            listen,
             database_url: var("DATABASE_URL")
                 .unwrap_or_else(|| "sqlite://data/gdrive-s3.db".into()),
             admin_email: var("ADMIN_EMAIL")
@@ -62,7 +60,6 @@ impl Config {
             google_client_id: var("GOOGLE_CLIENT_ID"),
             google_client_secret: var("GOOGLE_CLIENT_SECRET"),
             local_store_dir: var("LOCAL_STORE_DIR").map(PathBuf::from),
-            s3_public_url: var("S3_PUBLIC_URL").unwrap_or_else(|| "http://localhost:9000".into()),
             root_access_key: var("S3_ACCESS_KEY"),
             root_secret_key: var("S3_SECRET_KEY"),
             allow_registration: var("ALLOW_REGISTRATION")
@@ -74,7 +71,12 @@ impl Config {
         self.public_url.starts_with("https://")
     }
 
+    /// Where the web console is served: the public URL plus the console prefix.
+    pub fn console_url(&self) -> String {
+        format!("{}{}", self.public_url, crate::console::PREFIX)
+    }
+
     pub fn oauth_redirect_uri(&self) -> String {
-        format!("{}/api/oauth/callback", self.public_url)
+        format!("{}/api/oauth/callback", self.console_url())
     }
 }

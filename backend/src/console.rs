@@ -8,8 +8,16 @@ use rust_embed::RustEmbed;
 #[folder = "../frontend/build/"]
 struct Console;
 
+/// Path prefix of the console and its API. S3 bucket names must start with a lowercase
+/// letter or digit, so no path-style S3 request ever starts with it.
+pub const PREFIX: &str = "/_";
+
 pub async fn serve(uri: Uri) -> Response {
-    let path = uri.path().trim_start_matches('/');
+    let path = uri
+        .path()
+        .strip_prefix(PREFIX)
+        .unwrap_or_default()
+        .trim_start_matches('/');
     match Console::get(path) {
         Some(file) => (
             [(

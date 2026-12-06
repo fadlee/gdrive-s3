@@ -32,18 +32,18 @@ The gdrive-s3 binary includes the web console. You do not need Node.js, Rust, or
 Download the image from GitHub Container Registry (GHCR). Docker selects the AMD64 or ARM64 image for your server.
 
 1. Create a `.env` file with a strong `ADMIN_PASSWORD` and a stable `APP_SECRET`. See [Getting started](./getting-started.md).
-2. If you set `S3_LISTEN` or `ADMIN_LISTEN`, bind them to `0.0.0.0` inside the container.
+2. If you set `LISTEN`, bind it to `0.0.0.0` inside the container.
 3. Run the image with a named volume for the SQLite database:
 
    ```sh
    docker run -d --name gdrive-s3 --restart unless-stopped \
      --env-file .env \
-     -p 127.0.0.1:9000:9000 -p 127.0.0.1:9001:9001 \
+     -p 127.0.0.1:9000:9000 \
      -v gdrive-s3-data:/home/nonroot \
-     ghcr.io/fadlee/gdrive-s3:v0.1.1
+     ghcr.io/fadlee/gdrive-s3:v0.2.0
    ```
 
-4. Open the console at `http://localhost:9001` on the Docker host.
+4. Open the console at `http://localhost:9000/_/` on the Docker host.
 
 To open a shell in the container, run:
 
@@ -77,14 +77,14 @@ GitHub Actions builds and tests both binaries before it publishes the release. T
 
 ## Production configuration
 
-Set both listeners to loopback addresses before you put a reverse proxy in front of them:
+Bind the listener to a loopback address before you put a reverse proxy in front of it:
 
 ```sh
-S3_LISTEN=127.0.0.1:9000
-ADMIN_LISTEN=127.0.0.1:9001
-PUBLIC_URL=https://console.example.com
-S3_PUBLIC_URL=https://s3.example.com
+LISTEN=127.0.0.1:9000
+PUBLIC_URL=https://s3.example.com
 ```
+
+The S3 API is served at `PUBLIC_URL` and the console at `PUBLIC_URL/_/`. Bucket names cannot start with `_`, so the two never collide.
 
 ## Running as a service
 
@@ -109,7 +109,7 @@ Before you upgrade, stop the service and back up the database. Replace the binar
 
 ## Reverse proxy
 
-Both services listen on `127.0.0.1`. Point two hostnames at them, for example with nginx:
+The server listens on `127.0.0.1`. Point one hostname at it, for example with nginx:
 
 ```nginx
 server {
@@ -122,17 +122,9 @@ server {
         proxy_set_header Host $host;
     }
 }
-
-server {
-    server_name console.example.com;
-    location / {
-        proxy_pass http://127.0.0.1:9001;
-        proxy_set_header Host $host;
-    }
-}
 ```
 
-Keep the `Host` header intact on the S3 hostname: SigV4 signs it. Sign-in attempts are throttled per client address, taken from the last `X-Forwarded-For` hop (or `X-Real-IP`) when the request comes from a proxy on loopback, so make sure your proxy sets one of them. Disable request buffering and body size limits so large uploads stream through.
+Keep the `Host` header intact: SigV4 signs it. With `S3_DOMAIN`, also route `*.s3.example.com` to the same server; virtual-hosted-style requests always go to the S3 API, even for keys that start with `_`. Sign-in attempts are throttled per client address, taken from the last `X-Forwarded-For` hop (or `X-Real-IP`) when the request comes from a proxy on loopback, so make sure your proxy sets one of them. Disable request buffering and body size limits so large uploads stream through.
 
 ## Backups
 

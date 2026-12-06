@@ -9,5 +9,5 @@ USER 65532:65532
 WORKDIR /home/nonroot
 ENV HOME=/home/nonroot
 ENV DATABASE_URL=sqlite:///home/nonroot/gdrive-s3.db
-EXPOSE 9000 9001
+EXPOSE 9000
 ENTRYPOINT ["/usr/local/bin/gdrive-s3"]

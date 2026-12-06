@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, ApiError, type AuthResponse } from '#lib/api.js';
@@ -62,7 +63,7 @@
 							name: name.trim() || undefined
 						});
 			auth.setSession(res.token, res.user);
-			await goto('/');
+			await goto(resolve('/'));
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) {
 				error = 'Invalid email or password.';
@@ -228,7 +229,7 @@
 			</form>
 		</div>
 		<p class="text-muted-foreground mt-4 text-center text-xs">
-			<a href="/privacy" class="hover:text-foreground underline underline-offset-4">Privacy Policy</a>
+			<a href={resolve('/privacy')} class="hover:text-foreground underline underline-offset-4">Privacy Policy</a>
 		</p>
 	</main>
 </div>

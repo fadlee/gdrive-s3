@@ -3,7 +3,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
-const backend = process.env.BACKEND_URL ?? 'http://127.0.0.1:9001';
+const backend = process.env.BACKEND_URL ?? 'http://127.0.0.1:9000';
 
 export default defineConfig({
 	plugins: [
@@ -14,10 +14,12 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html' }),
+			// The backend serves the console under this prefix on the same port as the S3 API.
+			paths: { base: '/_' }
 		})
 	],
 	server: {
-		proxy: { '/api': backend }
+		proxy: { '/_/api': backend }
 	}
 });

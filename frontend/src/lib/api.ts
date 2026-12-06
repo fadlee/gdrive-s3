@@ -1,4 +1,8 @@
+import { resolve } from '$app/paths';
 import { goto } from '$app/navigation';
+
+// The console and its API share the app's base path (`/_`), set in vite.config.ts.
+const API = `${resolve('/')}api`;
 
 const TOKEN_KEY = 'gdrive-s3-session';
 
@@ -35,7 +39,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 	if (body !== undefined) headers['content-type'] = 'application/json';
 	let res: Response;
 	try {
-		res = await fetch(`/api${path}`, {
+		res = await fetch(`${API}${path}`, {
 			method,
 			headers,
 			body: body === undefined ? undefined : JSON.stringify(body)
@@ -45,7 +49,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 	}
 	if (res.status === 401 && !path.startsWith('/auth/')) {
 		setToken(null);
-		await goto('/login');
+		await goto(resolve('/login'));
 		throw new ApiError(401, 'Session expired, please sign in again.');
 	}
 	if (!res.ok) {
@@ -79,7 +83,7 @@ export function uploadFile(
 ): { promise: Promise<void>; abort: () => void } {
 	const xhr = new XMLHttpRequest();
 	const promise = new Promise<void>((resolve, reject) => {
-		xhr.open('POST', `/api/buckets/${encodeURIComponent(bucket)}/objects?key=${encodeURIComponent(key)}`);
+		xhr.open('POST', `${API}/buckets/${encodeURIComponent(bucket)}/objects?key=${encodeURIComponent(key)}`);
 		const token = getToken();
 		if (token) xhr.setRequestHeader('authorization', `Bearer ${token}`);
 		xhr.setRequestHeader('content-type', file.type || 'application/octet-stream');

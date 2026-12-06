@@ -57,7 +57,7 @@ cp .env.example backend/.env   # set ADMIN_PASSWORD and APP_SECRET
 (cd backend && cargo run --release --locked)
 ```
 
-Open the console at http://localhost:9001, create an access key, then:
+Open the console at http://localhost:9000/_/, create an access key, then:
 
 ```sh
 aws configure set aws_access_key_id <ACCESS_KEY>

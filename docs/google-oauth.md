@@ -10,7 +10,7 @@ gdrive-s3 stores data in Google Drive through an OAuth client that you own. The 
 ## 2. Google Auth Platform (consent screen)
 
 1. Set the app name, support email, and audience **External**.
-2. Add the privacy policy URL `${PUBLIC_URL}/privacy` if Google asks for one.
+2. Add the privacy policy URL `${PUBLIC_URL}/_/privacy` if Google asks for one.
 3. Publish the app. While it stays in **Testing**, only listed test users can connect, and their refresh tokens expire after 7 days.
 
 gdrive-s3 asks only for `openid`, `email`, and `https://www.googleapis.com/auth/drive.file`. The `drive.file` scope limits the app to files it created.
@@ -18,7 +18,7 @@ gdrive-s3 asks only for `openid`, `email`, and `https://www.googleapis.com/auth/
 ## 3. OAuth client
 
 1. Create an OAuth client of type **Web application**.
-2. Add the authorized redirect URI `${PUBLIC_URL}/api/oauth/callback`. The console shows the exact value.
+2. Add the authorized redirect URI `${PUBLIC_URL}/_/api/oauth/callback`. The console shows the exact value.
 3. Click **Download JSON**.
 
 ## 4. Give the client to gdrive-s3

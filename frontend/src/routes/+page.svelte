@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { api, type Account, type Settings, type Stats } from '#lib/api.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import { bytes } from '#lib/format.js';
@@ -117,9 +118,9 @@
 					</p>
 				</div>
 				<div class="flex flex-wrap gap-2.5">
-					<Button href="/accounts" variant="brand">Connect a Drive account</Button>
+					<Button href={resolve('/accounts')} variant="brand">Connect a Drive account</Button>
 					{#if auth.user?.role === 'admin' && !settings?.oauth_configured}
-						<Button href="/settings" variant="outline">Configure OAuth settings</Button>
+						<Button href={resolve('/settings')} variant="outline">Configure OAuth settings</Button>
 					{/if}
 				</div>
 			</div>
@@ -138,7 +139,7 @@
 
 			<div class="mt-5 grid gap-3 border-t pt-4 sm:grid-cols-3">
 				<a
-					href="/buckets"
+					href={resolve('/buckets')}
 					class="hover:bg-muted/60 focus-visible:ring-ring block rounded-md border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 				>
 					<p class="text-muted-foreground text-xs">Stored by gdrive-s3</p>
@@ -148,7 +149,7 @@
 					</p>
 				</a>
 				<a
-					href="/buckets"
+					href={resolve('/buckets')}
 					class="hover:bg-muted/60 focus-visible:ring-ring block rounded-md border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 				>
 					<p class="text-muted-foreground text-xs">Buckets</p>
@@ -156,7 +157,7 @@
 					<p class="text-muted-foreground mt-0.5 text-xs">Browse namespaces</p>
 				</a>
 				<a
-					href="/accounts"
+					href={resolve('/accounts')}
 					class="hover:bg-muted/60 focus-visible:ring-ring block rounded-md border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 				>
 					<p class="text-muted-foreground text-xs">Drive accounts</p>
@@ -192,7 +193,7 @@
 								{a.last_error ? a.last_error : 'Disabled: no new data is written to this account.'}
 							</p>
 						</div>
-						<Button href="/accounts" variant="outline" size="sm" class="self-start sm:self-center">Review account</Button>
+						<Button href={resolve('/accounts')} variant="outline" size="sm" class="self-start sm:self-center">Review account</Button>
 					</li>
 				{/each}
 			</ul>
@@ -239,8 +240,8 @@
 				</div>
 
 				<div class="mt-5 flex flex-wrap gap-2 border-t pt-4">
-					<Button href="/keys" variant="outline" size="sm">Manage access keys</Button>
-					<Button href="/buckets" variant="ghost" size="sm">Open buckets</Button>
+					<Button href={resolve('/keys')} variant="outline" size="sm">Manage access keys</Button>
+					<Button href={resolve('/buckets')} variant="ghost" size="sm">Open buckets</Button>
 				</div>
 			</div>
 

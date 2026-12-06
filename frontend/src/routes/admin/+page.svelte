@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { api, type AdminStats, type AdminUser } from '#lib/api.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import { bytes, date } from '#lib/format.js';
@@ -95,7 +96,7 @@
 			{#if auth.user?.role === 'admin'}
 				<Button variant="outline" size="sm" class="mt-3" onclick={load}>Retry</Button>
 			{:else}
-				<Button href="/" variant="outline" size="sm" class="mt-3">Back to Overview</Button>
+				<Button href={resolve('/')} variant="outline" size="sm" class="mt-3">Back to Overview</Button>
 			{/if}
 		</Alert.Description>
 	</Alert.Root>

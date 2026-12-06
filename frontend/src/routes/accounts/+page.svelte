@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { api, type Account, type Settings } from '#lib/api.js';
@@ -52,7 +53,7 @@
 		const failed = page.url.searchParams.get('error');
 		if (connected) toast.success(`${connected} is now part of the pool`);
 		if (failed) toast.error(`Connecting the account failed: ${failed}`, { duration: 12000 });
-		if (connected || failed) goto('/accounts', { replaceState: true });
+		if (connected || failed) goto(resolve('/accounts'), { replaceState: true });
 	});
 
 	const oauthReady = $derived(!!settings?.oauth_configured);

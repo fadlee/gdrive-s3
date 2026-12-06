@@ -501,7 +501,8 @@ async fn list_accounts(
 fn oauth_cookie(state: &AppState, value: &str, max_age: i64) -> HeaderValue {
     let secure = if state.cfg.secure_cookies() { "; Secure" } else { "" };
     HeaderValue::from_str(&format!(
-        "{OAUTH_COOKIE}={value}; Path=/api/oauth; Max-Age={max_age}; HttpOnly; SameSite=Lax{secure}"
+        "{OAUTH_COOKIE}={value}; Path={prefix}/api/oauth; Max-Age={max_age}; HttpOnly; SameSite=Lax{secure}",
+        prefix = crate::console::PREFIX
     ))
     .expect("cookie value is ascii")
 }
@@ -566,7 +567,11 @@ async fn oauth_callback(
 
 async fn oauth_callback_inner(state: &AppState, headers: &HeaderMap, q: OAuthCallback) -> Response {
     let fail = |msg: String| {
-        Redirect::to(&format!("/accounts?error={}", urlencoding::encode(&msg))).into_response()
+        Redirect::to(&format!(
+            "{}/accounts?error={}",
+            crate::console::PREFIX,
+            urlencoding::encode(&msg)
+        )).into_response()
     };
     if let Some(err) = q.error {
         return fail(err);
@@ -649,7 +654,8 @@ async fn oauth_callback_inner(state: &AppState, headers: &HeaderMap, q: OAuthCal
     .await;
     match result {
         Ok(email) => Redirect::to(&format!(
-            "/accounts?connected={}",
+            "{}/accounts?connected={}",
+            crate::console::PREFIX,
             urlencoding::encode(&email)
         ))
         .into_response(),
@@ -1057,7 +1063,8 @@ async fn download_link(
     state.storage.head_object(&bucket, &q.key).await?;
     let token = issue_token(&state, &download_purpose(&bucket, &q.key), &user.id, 300);
     let url = format!(
-        "/api/buckets/{}/download?key={}&token={}",
+        "{}/api/buckets/{}/download?key={}&token={}",
+        crate::console::PREFIX,
         urlencoding::encode(&bucket),
         urlencoding::encode(&q.key),
         urlencoding::encode(&token)

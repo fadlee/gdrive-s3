@@ -2,7 +2,7 @@
 
 ## Stack
 
-- **backend/**: Rust, axum, sqlx with SQLite, reqwest for the Drive API. One process serves the S3 API and the console API, and serves the built console as static files.
+- **backend/**: Rust, axum, sqlx with SQLite, reqwest for the Drive API. One process on one port serves the S3 API, and under the `/_` path the console API and the built console as static files.
 - **frontend/**: SvelteKit (Svelte 5) with shadcn-svelte and Tailwind CSS, built as a static SPA.
 
 ## How objects map to Drive

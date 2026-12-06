@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { api, uploadFile, type Listing, type ObjectItem } from '#lib/api.js';
@@ -64,7 +65,7 @@
 	const currentS3Uri = $derived(`s3://${bucket}/${prefix}`);
 
 	function hrefFor(p: string) {
-		const base = `/buckets/${encodeURIComponent(bucket)}`;
+		const base = resolve('/buckets/[name]', { name: bucket });
 		return p ? `${base}?prefix=${encodeURIComponent(p)}` : base;
 	}
 
@@ -228,7 +229,7 @@
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<nav aria-label="Path" class="text-muted-foreground flex flex-wrap items-center gap-1 text-sm">
 			<a
-				href="/buckets"
+				href={resolve('/buckets')}
 				class="hover:text-foreground focus-visible:ring-ring inline-flex min-h-9 items-center rounded-xs px-1 focus-visible:ring-2 focus-visible:outline-none md:min-h-0"
 			>
 				Buckets

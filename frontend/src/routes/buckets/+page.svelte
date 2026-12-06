@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { api, type Bucket } from '#lib/api.js';
 	import { bytes, date } from '#lib/format.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -189,7 +190,7 @@
 						<Table.Row>
 							<Table.Cell>
 								<a
-									href="/buckets/{encodeURIComponent(b.name)}"
+									href={resolve('/buckets/[name]', { name: b.name })}
 									class="focus-visible:ring-ring rounded-xs font-mono font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
 								>
 									{b.name}
@@ -200,7 +201,7 @@
 							<Table.Cell class="text-muted-foreground whitespace-nowrap">{date(b.created_at)}</Table.Cell>
 							<Table.Cell class="text-right">
 								<div class="inline-flex items-center justify-end gap-1">
-									<Button href="/buckets/{encodeURIComponent(b.name)}" variant="ghost" size="sm">Open</Button>
+									<Button href={resolve('/buckets/[name]', { name: b.name })} variant="ghost" size="sm">Open</Button>
 									{#if b.objects > 0}
 										<span class="text-muted-foreground px-2 text-xs">Non-empty</span>
 									{:else}
@@ -219,7 +220,7 @@
 			{#each filtered as b (b.name)}
 				<li class="bg-card rounded-lg border p-4">
 					<a
-						href="/buckets/{encodeURIComponent(b.name)}"
+						href={resolve('/buckets/[name]', { name: b.name })}
 						class="focus-visible:ring-ring flex min-h-11 items-center rounded-xs font-mono text-sm font-medium break-all underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
 					>
 						{b.name}
@@ -239,7 +240,7 @@
 						</div>
 					</dl>
 					<div class="mt-3 flex items-center justify-between gap-2 border-t pt-3">
-						<Button href="/buckets/{encodeURIComponent(b.name)}" variant="outline" size="sm" class="flex-1">Open bucket</Button>
+						<Button href={resolve('/buckets/[name]', { name: b.name })} variant="outline" size="sm" class="flex-1">Open bucket</Button>
 						{#if b.objects > 0}
 							<span class="text-muted-foreground px-2 text-xs">Empty to delete</span>
 						{:else}

@@ -169,21 +169,23 @@ fn etag(e: &str) -> String {
     format!("\"{e}\"")
 }
 
+/// The bucket named by a virtual-hosted-style Host header (`bucket.S3_DOMAIN`), if any.
+pub fn vhost_bucket(state: &AppState, headers: &HeaderMap) -> Option<String> {
+    let domain = state.cfg.s3_domain.as_ref()?;
+    let host = headers.get(header::HOST)?.to_str().ok()?;
+    let host = host.split(':').next().unwrap_or(host).to_ascii_lowercase();
+    host.strip_suffix(&format!(".{domain}")).map(str::to_string)
+}
+
 fn split_target(
     state: &AppState,
     headers: &HeaderMap,
     path: &str,
 ) -> (Option<String>, Option<String>) {
     let path = path.trim_start_matches('/');
-    let host = headers
-        .get(header::HOST)
-        .and_then(|h| h.to_str().ok())
-        .map(|h| h.split(':').next().unwrap_or(h).to_ascii_lowercase());
-    if let (Some(domain), Some(host)) = (&state.cfg.s3_domain, host)
-        && let Some(bucket) = host.strip_suffix(&format!(".{domain}"))
-    {
+    if let Some(bucket) = vhost_bucket(state, headers) {
         let key = sigv4::decode(path);
-        return (Some(bucket.to_string()), (!key.is_empty()).then_some(key));
+        return (Some(bucket), (!key.is_empty()).then_some(key));
     }
     let (bucket, key) = match path.split_once('/') {
         Some((b, k)) => (b, Some(k)),

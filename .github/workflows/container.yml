@@ -46,12 +46,12 @@ jobs:
         run: |
           docker build --platform linux/amd64 --tag gdrive-s3:smoke .
           trap 'docker rm -f gdrive-s3-smoke >/dev/null; docker volume rm gdrive-s3-smoke >/dev/null' EXIT
-          docker run -d --name gdrive-s3-smoke -p 127.0.0.1::9001 \
+          docker run -d --name gdrive-s3-smoke -p 127.0.0.1::9000 \
             -e ADMIN_PASSWORD="$(openssl rand -hex 16)" -e APP_SECRET="$(openssl rand -hex 32)" \
             -v gdrive-s3-smoke:/home/nonroot gdrive-s3:smoke
-          console=$(docker port gdrive-s3-smoke 9001)
-          curl -fsS --max-time 3 --retry 5 --retry-all-errors --retry-delay 1 "http://$console/" -o console.html
-          grep -q '/_app/immutable/' console.html
+          console=$(docker port gdrive-s3-smoke 9000)
+          curl -fsS --max-time 3 --retry 5 --retry-all-errors --retry-delay 1 "http://$console/_/" -o console.html
+          grep -q '/_/_app/immutable/' console.html
           docker exec gdrive-s3-smoke /bin/sh -c 'test "$(id -u)" = 65532 && test -s "$HOME/gdrive-s3.db"'
       - name: Publish AMD64 and ARM64 image
         env:
