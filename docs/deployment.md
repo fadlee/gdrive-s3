@@ -27,6 +27,26 @@ The gdrive-s3 binary includes the web console. You do not need Node.js, Rust, or
 5. Set `ADMIN_PASSWORD` and `APP_SECRET` in the environment or in a `.env` file in the working directory. See [Getting started](./getting-started.md).
 6. Run `./gdrive-s3` from that directory.
 
+## Run with Docker
+
+Download the image from GitHub Container Registry (GHCR). Docker selects the AMD64 or ARM64 image for your server.
+
+1. Create a `.env` file with a strong `ADMIN_PASSWORD` and a stable `APP_SECRET`. See [Getting started](./getting-started.md).
+2. If you set `S3_LISTEN` or `ADMIN_LISTEN`, bind them to `0.0.0.0` inside the container.
+3. Run the image with a named volume for the SQLite database:
+
+   ```sh
+   docker run -d --name gdrive-s3 --restart unless-stopped \
+     --env-file .env \
+     -p 127.0.0.1:9000:9000 -p 127.0.0.1:9001:9001 \
+     -v gdrive-s3-data:/home/nonroot \
+     ghcr.io/fadlee/gdrive-s3:v0.1.0
+   ```
+
+4. Open the console at `http://localhost:9001` on the Docker host.
+
+When you replace the container, reuse the `gdrive-s3-data` volume and the same `.env` file.
+
 ## Build from source
 
 Build the console before you compile the binary:
@@ -47,7 +67,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-GitHub Actions builds and tests both binaries before it publishes the release. It does not deploy the binaries to your server.
+GitHub Actions builds and tests both binaries before it publishes the release. Then it uses those release files to build and publish the Docker image. It does not deploy to your server.
 
 ## Production configuration
 
